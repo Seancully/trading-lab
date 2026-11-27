@@ -192,7 +192,7 @@ export default function Confluences() {
 
       <div style={{
         marginTop: 8, padding: '16px 20px',
-        background: 'transparent', border: 'var(--hair) dashed var(--border2)',
+        background: 'var(--surface)', border: '1px dashed var(--border2)',
         borderRadius: 'var(--radius-lg)', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap',
       }}>
         <input className="form-input" placeholder="New category name (e.g. Market Structure)..."

@@ -46,7 +46,6 @@ export function EquityCurve({ equity }) {
       const colorText3 = style.getPropertyValue('--text3').trim() || '#404060';
       const colorBorder = style.getPropertyValue('--border2').trim() || 'rgba(255,255,255,0.10)';
       const colorAccent = style.getPropertyValue('--accent').trim() || '#D4A574';
-      const colorBg = style.getPropertyValue('--bg').trim() || '#0B0B0C';
 
       ctx.clearRect(0, 0, W, H);
 
@@ -58,7 +57,7 @@ export function EquityCurve({ equity }) {
         ctx.lineWidth = 0.5;
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
         ctx.fillStyle = colorText3;
-        ctx.font = '10px Geist Mono, monospace';
+        ctx.font = '10px JetBrains Mono, monospace';
         ctx.textAlign = 'right';
         ctx.fillText((v >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(v)).toLocaleString(), pad.l - 6, y + 4);
       }
@@ -66,7 +65,7 @@ export function EquityCurve({ equity }) {
       const zeroY = yOf(0);
       ctx.strokeStyle = colorBorder;
       ctx.lineWidth = 1;
-      ctx.setLineDash([2, 3]);
+      ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(pad.l, zeroY); ctx.lineTo(W - pad.r, zeroY); ctx.stroke();
       ctx.setLineDash([]);
 
@@ -74,6 +73,7 @@ export function EquityCurve({ equity }) {
 
       const lastVal = equity[equity.length - 1].value;
       const lineColor = lastVal >= 0 ? colorBull : colorBear;
+      const lineRgb = lastVal >= 0 ? '34,197,94' : '239,68,68';
 
       const tracePath = () => {
         ctx.beginPath();
@@ -89,11 +89,11 @@ export function EquityCurve({ equity }) {
       // Area fill — fades in with the draw-on progress.
       const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
       if (lastVal >= 0) {
-        grad.addColorStop(0, 'rgba(34,197,94,0.07)');
-        grad.addColorStop(1, 'rgba(34,197,94,0)');
+        grad.addColorStop(0, 'rgba(34,197,94,0.18)');
+        grad.addColorStop(1, 'rgba(34,197,94,0.01)');
       } else {
-        grad.addColorStop(0, 'rgba(239,68,68,0)');
-        grad.addColorStop(1, 'rgba(239,68,68,0.07)');
+        grad.addColorStop(0, 'rgba(239,68,68,0.01)');
+        grad.addColorStop(1, 'rgba(239,68,68,0.18)');
       }
       ctx.save();
       ctx.globalAlpha = progress;
@@ -115,8 +115,10 @@ export function EquityCurve({ equity }) {
         return L * 1.25 + 4;
       })();
       ctx.save();
+      ctx.shadowColor = `rgba(${lineRgb},0.45)`;
+      ctx.shadowBlur = 12;
       ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 1.25;
+      ctx.lineWidth = 2.25;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.setLineDash([approxLen, approxLen]);
@@ -141,12 +143,9 @@ export function EquityCurve({ equity }) {
         const { x, y, value } = points[i];
         if (x > frontierX + 1) continue;
         ctx.beginPath();
-        ctx.arc(x, y, 2.25, 0, Math.PI * 2);
-        ctx.fillStyle = colorBg;
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = value >= 0 ? colorBull : colorBear;
         ctx.fill();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = value >= 0 ? colorBull : colorBear;
-        ctx.stroke();
       }
       ctx.restore();
 
@@ -158,10 +157,11 @@ export function EquityCurve({ equity }) {
         if (pk && pk.x <= frontierX + 1) {
           ctx.save();
           ctx.globalAlpha = progress;
-          ctx.beginPath(); ctx.arc(pk.x, pk.y, 6, 0, Math.PI * 2);
-          ctx.strokeStyle = colorAccent; ctx.lineWidth = 0.75;
+          ctx.beginPath(); ctx.arc(pk.x, pk.y, 7, 0, Math.PI * 2);
+          ctx.strokeStyle = colorAccent; ctx.lineWidth = 2;
+          ctx.shadowColor = 'rgba(212,165,116,0.6)'; ctx.shadowBlur = 10;
           ctx.stroke();
-          ctx.beginPath(); ctx.arc(pk.x, pk.y, 2, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(pk.x, pk.y, 3, 0, Math.PI * 2);
           ctx.fillStyle = colorAccent; ctx.fill();
           ctx.restore();
         }
@@ -177,15 +177,15 @@ export function EquityCurve({ equity }) {
         ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ch); ctx.stroke();
         ctx.setLineDash([]);
         ctx.strokeStyle = delta >= 0 ? colorBull : delta < 0 ? colorBear : colorText3;
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
       const dateIdxs = [0, Math.floor(equity.length / 3), Math.floor(equity.length * 2 / 3), equity.length - 1]
         .filter((v, i, a) => a.indexOf(v) === i && v < equity.length);
       ctx.fillStyle = colorText3;
-      ctx.font = '9px Geist Mono, monospace';
+      ctx.font = '9px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
       for (const i of dateIdxs) ctx.fillText((equity[i].date || '').slice(5), xOf(i), H - 8);
     };
@@ -376,12 +376,12 @@ export function CalendarView({ byDay, trades = [], accountFilter = null }) {
       <div className="card calendar-header-card" style={{ padding: '14px 18px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <button
           onClick={() => setCurrent(c => { const d = new Date(c.year, c.month - 1); return { year: d.getFullYear(), month: d.getMonth() }; })}
-          className="icon-btn"
+          style={{ background: 'none', border: '1px solid var(--border2)', color: 'var(--text2)', cursor: 'pointer', borderRadius: 6, padding: '6px 10px', display: 'flex' }}
         ><Icon name="chevronL" size={14}/></button>
-        <span style={{ fontWeight: 500, fontSize: 15, letterSpacing: '-0.01em', minWidth: 150, textAlign: 'center' }}>{monthName}</span>
+        <span style={{ fontWeight: 700, fontSize: 15, minWidth: 150, textAlign: 'center' }}>{monthName}</span>
         <button
           onClick={() => setCurrent(c => { const d = new Date(c.year, c.month + 1); return { year: d.getFullYear(), month: d.getMonth() }; })}
-          className="icon-btn"
+          style={{ background: 'none', border: '1px solid var(--border2)', color: 'var(--text2)', cursor: 'pointer', borderRadius: 6, padding: '6px 10px', display: 'flex' }}
         ><Icon name="chevron" size={14}/></button>
         <div style={{ flex: 1 }}/>
         {monthTradeCount > 0 ? (
@@ -406,7 +406,7 @@ export function CalendarView({ byDay, trades = [], accountFilter = null }) {
 
       <div className="calendar-headers" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, marginBottom: 6 }}>
         {dayHeaders.map(d => (
-          <div key={d} style={{ textAlign: 'left', fontSize: 10, fontWeight: 500, fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text3)', padding: '4px 2px' }}>{d}</div>
+          <div key={d} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text3)', padding: '4px 0' }}>{d}</div>
         ))}
       </div>
 
@@ -417,16 +417,16 @@ export function CalendarView({ byDay, trades = [], accountFilter = null }) {
             const dayTrades = tradesByDay[date] || [];
             const hasTrade = dayTrades.length > 0;
             const isToday = date === todayStr;
-            let bg = 'transparent';
+            let bg = 'var(--surface)';
             let pnlColor = 'var(--text3)';
             if (hasTrade && inMonth) {
               if (pnl > 0) {
                 const intensity = Math.min(pnl / maxPosPnl, 1);
-                const alpha = (0.04 + 0.10 * intensity).toFixed(3);
+                const alpha = (0.08 + 0.22 * intensity).toFixed(3);
                 bg = `rgba(34,197,94,${alpha})`;
               } else if (pnl < 0) {
                 const intensity = Math.min(Math.abs(pnl) / maxNegPnl, 1);
-                const alpha = (0.04 + 0.09 * intensity).toFixed(3);
+                const alpha = (0.08 + 0.18 * intensity).toFixed(3);
                 bg = `rgba(244,63,94,${alpha})`;
               } else {
                 bg = 'var(--beDim)';
@@ -439,8 +439,8 @@ export function CalendarView({ byDay, trades = [], accountFilter = null }) {
                 className={`calendar-cell ${inMonth ? 'in-month' : 'out-month'} ${isToday ? 'today' : ''} ${hasTrade ? 'has-trade' : ''}`}
                 style={{
                   background: inMonth ? bg : 'transparent',
-                  border: `var(--hair) solid ${isToday ? 'var(--accent)' : 'var(--border2)'}`,
-                  borderRadius: 'var(--radius-sm)', padding: '10px 8px',
+                  border: `1px solid ${isToday ? 'var(--accentBorder)' : hasTrade && inMonth ? 'transparent' : 'var(--border)'}`,
+                  borderRadius: 10, padding: '10px 8px',
                   opacity: inMonth ? 1 : 0.3,
                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                   transition: 'opacity 0.15s',
@@ -453,9 +453,9 @@ export function CalendarView({ byDay, trades = [], accountFilter = null }) {
                   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDay({ date, trades: dayTrades }); }
                 }}
               >
-                <div className="cal-day-num" style={{ color: isToday ? 'var(--accent)' : 'var(--text3)', fontWeight: 400, fontFamily: 'var(--mono)' }}>{day}</div>
+                <div className="cal-day-num" style={{ color: isToday ? 'var(--accent)' : 'var(--text2)', fontWeight: isToday ? 700 : 500 }}>{day}</div>
                 {hasTrade && inMonth ? (
-                  <div className="cal-pnl" style={{ fontFamily: 'var(--mono)', fontWeight: 500, color: pnlColor }}>
+                  <div className="cal-pnl" style={{ fontFamily: 'var(--mono)', fontWeight: 700, color: pnlColor }}>
                     {pnl > 0 ? '+' : pnl < 0 ? '-' : ''}${Math.round(Math.abs(pnl)).toLocaleString()}
                   </div>
                 ) : inMonth ? (
@@ -545,8 +545,8 @@ function ModelBreakdown({ trades, accountFilter }) {
                 <span style={{ color: data.pnl >= 0 ? 'var(--bull)' : 'var(--bear)' }}>{data.pnl >= 0 ? '+' : '-'}${Math.abs(Math.round(data.pnl))}</span>
               </span>
             </div>
-            <div className="hair-bar">
-              <div style={{ width: `${barW}%`, background: parseInt(wr) >= 50 ? 'var(--bull)' : 'var(--bear)' }}/>
+            <div style={{ height: 4, background: 'var(--bg)', borderRadius: 2, overflow: 'hidden' }}>
+              <div style={{ width: `${barW}%`, height: '100%', background: parseInt(wr) >= 50 ? 'var(--bull)' : 'var(--bear)', borderRadius: 2, transition: 'width 0.4s' }}/>
             </div>
           </div>
         );
@@ -611,8 +611,8 @@ function EquityCard({ title, subtitle, equity = [], height, empty, totalPnl, max
 function CalHeaderStat({ label, value, sub, color }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 9, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text3)', fontFamily: 'var(--mono)' }}>{label}</div>
-      <div style={{ fontSize: 13, fontWeight: 500, color: color || 'var(--text)' }}>{value}{sub ? <span style={{ fontSize: 10, fontWeight: 500, color: 'var(--text3)', marginLeft: 5, fontFamily: 'var(--font)' }}>{sub}</span> : null}</div>
+      <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text3)', fontFamily: 'var(--font)' }}>{label}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: color || 'var(--text)' }}>{value}{sub ? <span style={{ fontSize: 10, fontWeight: 500, color: 'var(--text3)', marginLeft: 5, fontFamily: 'var(--font)' }}>{sub}</span> : null}</div>
     </div>
   );
 }
@@ -649,7 +649,7 @@ function WeeklyLessons({ trades }) {
   }, [trades]);
 
   return (
-    <div className="card">
+    <div className="card" style={{ borderLeft: '3px solid var(--accent)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 8, flexWrap: 'wrap' }}>
         <div className="card-title" style={{ margin: 0 }}>Lessons This Week</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -674,8 +674,10 @@ function WeeklyLessons({ trades }) {
             const resultColor = t.result === 'Win' ? 'var(--bull)' : t.result === 'Loss' ? 'var(--bear)' : 'var(--text3)';
             return (
               <div key={t.id} style={{
-                padding: '8px 0 8px 12px',
-                borderLeft: `var(--hair) solid ${resultColor}`,
+                padding: '10px 12px',
+                borderLeft: `2px solid ${resultColor}`,
+                background: 'var(--bg2)',
+                borderRadius: 4,
               }}>
                 <div style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                   {t.lesson.trim()}
@@ -724,7 +726,7 @@ function MostSkippedRules({ trades }) {
   }, [trades, rulesData]);
 
   return (
-    <div className="card">
+    <div className="card" style={{ borderLeft: '3px solid var(--accent)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
         <div className="card-title" style={{ margin: 0 }}>Discipline · Most-Skipped Rules</div>
         <div style={{ fontSize: 11, color: 'var(--text3)' }}>
@@ -757,8 +759,8 @@ function MostSkippedRules({ trades }) {
                     {count}/{skipped.totalTrades}
                   </div>
                 </div>
-                <div className="hair-bar">
-                  <div style={{ width: `${pct}%`, background: tone }}/>
+                <div style={{ height: 4, background: 'var(--border)', borderRadius: 2, overflow: 'hidden' }}>
+                  <div style={{ width: `${pct}%`, height: '100%', background: tone, transition: 'width 0.3s ease' }}/>
                 </div>
               </div>
             );
@@ -811,9 +813,8 @@ function GradeBreakdown({ trades, accountFilter }) {
           return (
             <div key={g} className={`grade-card grade-${g.replace('+', 'plus')}`} style={{
               flex: 1, minWidth: 120,
-              border: 'var(--hair) solid var(--border2)',
-              borderTop: `1px solid ${m.color}`,
-              background: 'transparent', borderRadius: 'var(--radius-sm)', padding: '14px 16px',
+              border: `1.5px solid ${m.border}`,
+              background: m.bg, borderRadius: 10, padding: '14px 16px',
               display: 'flex', flexDirection: 'column', gap: 8,
               '--grade-color': m.color,
             }}>
@@ -823,20 +824,20 @@ function GradeBreakdown({ trades, accountFilter }) {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                 <div>
-                  <div style={{ fontSize: 9, fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text3)', marginBottom: 2 }}>Win Rate</div>
-                  <div style={{ fontFamily: 'var(--mono)', fontWeight: 500, fontSize: 15,
+                  <div style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text3)', marginBottom: 2 }}>Win Rate</div>
+                  <div style={{ fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 15,
                     color: wr >= 50 ? 'var(--bull)' : 'var(--bear)' }}>{wr}%</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 9, fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text3)', marginBottom: 2 }}>Avg R</div>
-                  <div style={{ fontFamily: 'var(--mono)', fontWeight: 500, fontSize: 15,
+                  <div style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text3)', marginBottom: 2 }}>Avg R</div>
+                  <div style={{ fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 15,
                     color: Number(avgR) >= 0 ? 'var(--bull)' : 'var(--bear)' }}>
                     {Number(avgR) > 0 ? '+' : ''}{avgR}R
                   </div>
                 </div>
                 <div style={{ gridColumn: 'span 2' }}>
-                  <div style={{ fontSize: 9, fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text3)', marginBottom: 2 }}>Total P&L</div>
-                  <div style={{ fontFamily: 'var(--mono)', fontWeight: 500, fontSize: 15,
+                  <div style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text3)', marginBottom: 2 }}>Total P&L</div>
+                  <div style={{ fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 15,
                     color: d.pnl >= 0 ? 'var(--bull)' : 'var(--bear)' }}>{fmtPnl(d.pnl)}</div>
                 </div>
               </div>
@@ -893,7 +894,9 @@ export default function Performance({ accountFilter }) {
 
       {tab === 'Overview' && (
         <div>
-          <div className="eyebrow">P&L · Outcome</div>
+          {/* Helper — generates a glow rgba for a value */}
+          {(() => null)()}
+          <div style={{ marginBottom: 8, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text3)' }}>P&L · Outcome</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12, marginBottom: 18 }}>
             {/* Total P&L — green if positive, red if negative */}
             <div className="card-glow-wrap" style={{ '--card-glow': stats.totalPnl >= 0 ? 'rgba(34,197,94,0.40)' : 'rgba(244,63,94,0.40)' }}>
@@ -917,7 +920,7 @@ export default function Performance({ accountFilter }) {
             </div>
           </div>
 
-          <div className="eyebrow">Risk · Discipline</div>
+          <div style={{ marginBottom: 8, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text3)' }}>Risk · Discipline</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12, marginBottom: 20 }}>
             {/* Max drawdown — always red */}
             <div className="card-glow-wrap" style={{ '--card-glow': 'rgba(244,63,94,0.34)' }}>

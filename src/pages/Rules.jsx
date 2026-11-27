@@ -31,7 +31,7 @@ function RuleItem({ rule, catId, onToggleRequired, onEdit, onDelete, stat }) {
         style={{
           width: 8, height: 8, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
           background: rule.required ? 'var(--text)' : 'var(--accent)',
-          boxShadow: 'none',
+          boxShadow: rule.required ? '0 0 5px rgba(232,234,237,0.3)' : 'none',
           transition: 'all 0.2s',
         }}/>
       {editing ? (
@@ -213,7 +213,7 @@ export default function Rules() {
 
       <div style={{ display: 'flex', gap: 16, marginBottom: 20, fontSize: 12, color: 'var(--text2)', alignItems: 'center', flexWrap: 'wrap' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--text)', display: 'inline-block' }}/>
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--text)', display: 'inline-block', boxShadow: '0 0 5px rgba(232,234,237,0.3)' }}/>
           Required rule
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -238,7 +238,7 @@ export default function Rules() {
 
       <div style={{
         marginTop: 8, padding: '16px 20px',
-        background: 'transparent', border: 'var(--hair) dashed var(--border2)',
+        background: 'var(--surface)', border: '1px dashed var(--border2)',
         borderRadius: 'var(--radius-lg)', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap',
       }}>
         <input className="form-input" placeholder="New category name (e.g. Psychology)..."
