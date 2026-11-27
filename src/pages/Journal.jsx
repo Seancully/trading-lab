@@ -84,14 +84,14 @@ function TradeCard({ trade, onClick, onDelete, onGrade, accountFilter, draggable
       <div style={{
         height: 130, background: 'var(--bg)', position: 'relative',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        borderBottom: '1px solid var(--border)', overflow: 'hidden',
+        borderBottom: 'var(--hair) solid var(--border2)', overflow: 'hidden',
       }}>
         {screenshotUrl ? (
           <img src={screenshotUrl} alt="chart" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div style={{
             position: 'absolute', inset: 10,
-            border: '1.5px dashed var(--border2)', borderRadius: 8,
+            border: 'var(--hair) dashed var(--border2)', borderRadius: 'var(--radius-sm)',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             color: 'var(--text3)', gap: 4,
           }}>
@@ -107,7 +107,7 @@ function TradeCard({ trade, onClick, onDelete, onGrade, accountFilter, draggable
           <Badge result={result}/>
           {trade.grade && <GradeBadge grade={trade.grade}/>}
           <span style={{ flex: 1 }}/>
-          <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600 }}>{instrument}</span>
+          <span style={{ fontSize: 10, color: 'var(--text2)', fontWeight: 500, fontFamily: 'var(--mono)', letterSpacing: '0.08em' }}>{instrument}</span>
         </div>
         <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text3)' }}>{date}{time && ` · ${time}`}</div>
         <div style={{ fontSize: 12, color: 'var(--text2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entryModel}</div>
@@ -123,7 +123,7 @@ function TradeCard({ trade, onClick, onDelete, onGrade, accountFilter, draggable
         onClick={e => e.stopPropagation()}
         style={{
           display: 'flex', gap: 4, padding: '8px 12px',
-          borderTop: '1px solid var(--border)',
+          borderTop: 'var(--hair) solid var(--border2)',
           opacity: hovered ? 1 : 0,
           transition: 'opacity 0.15s',
           pointerEvents: hovered ? 'auto' : 'none',
@@ -137,11 +137,11 @@ function TradeCard({ trade, onClick, onDelete, onGrade, accountFilter, draggable
               title={`${g} — ${m.label}`}
               onClick={() => onGrade?.(trade.id, active ? null : g)}
               style={{
-                flex: 1, padding: '5px 2px', borderRadius: 5,
-                border: `1px solid ${active ? m.border : 'var(--border2)'}`,
-                background: active ? m.bg : 'transparent',
+                flex: 1, padding: '5px 2px', borderRadius: 'var(--radius-xs)',
+                border: `var(--hair) solid ${active ? m.color : 'var(--border2)'}`,
+                background: 'transparent',
                 color: active ? m.color : 'var(--text3)',
-                fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 11,
+                fontFamily: 'var(--mono)', fontWeight: 500, fontSize: 11,
                 cursor: 'pointer', transition: 'all 0.1s',
               }}>
               {g}
@@ -344,7 +344,7 @@ function TradeModal({ trade: initTrade, rules, settings, onSave, onDelete, onClo
           </div>
 
           {trade.accounts.length > 1 && (
-            <div style={{ padding: '8px 12px', background: 'var(--bg)', borderRadius: 6, fontSize: 12, color: 'var(--text2)', marginBottom: 14 }}>
+            <div style={{ padding: '8px 12px', border: 'var(--hair) solid var(--border2)', borderRadius: 'var(--radius-sm)', fontSize: 12, color: 'var(--text2)', marginBottom: 14 }}>
               Combined P&L across {trade.accounts.length} accounts: <PnlText value={totalPnl} size={13}/>
             </div>
           )}
@@ -488,11 +488,11 @@ function TradeModal({ trade: initTrade, rules, settings, onSave, onDelete, onClo
                 return (
                   <button key={g} onClick={() => set('grade', active ? null : g)}
                     style={{
-                      flex: 1, padding: '10px 4px', borderRadius: 8,
-                      border: `1.5px solid ${active ? m.border : 'var(--border2)'}`,
-                      background: active ? m.bg : 'transparent',
+                      flex: 1, padding: '10px 4px', borderRadius: 'var(--radius-sm)',
+                      border: `var(--hair) solid ${active ? m.color : 'var(--border2)'}`,
+                      background: 'transparent',
                       color: active ? m.color : 'var(--text3)',
-                      fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 15,
+                      fontFamily: 'var(--mono)', fontWeight: 500, fontSize: 15,
                       cursor: 'pointer', transition: 'all 0.15s',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
                     }}>

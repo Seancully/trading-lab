@@ -120,25 +120,13 @@ function AccountFilterPill({ accounts, value, onChange }) {
   );
 }
 
-function PnlChip({ value, label, scale = 1 }) {
+function PnlChip({ value, label, primary }) {
   const pos = value > 0, neg = value < 0;
-  const tintRgb = pos ? '34,197,94' : neg ? '244,63,94' : '148,163,184';
-  // Emphasise "Today" heavily, fade week and month progressively so the three
-  // chips are clearly tiered at a glance. bg/border/fontSize all scale together.
-  const bgAlpha     = 0.05 + 0.18 * scale;   // Today 0.23 · Week 0.158 · Month 0.095
-  const borderAlpha = 0.12 + 0.30 * scale;   // Today 0.42 · Week 0.30  · Month 0.195
-  const borderWidth = scale >= 0.9 ? 2 : 1;
-  const numSize     = 14 + 8 * scale;         // Today 22 · Week 18.8 · Month 16
   return (
-    <div style={{
-      background: `rgba(${tintRgb}, ${bgAlpha})`,
-      border: `${borderWidth}px solid rgba(${tintRgb}, ${borderAlpha})`,
-      borderRadius: 8, padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 3,
-    }}>
-      <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text3)' }}>{label}</div>
-      <div style={{ fontFamily: 'var(--mono)', fontSize: numSize, fontWeight: 700,
-        color: pos ? 'var(--bull)' : neg ? 'var(--bear)' : 'var(--be)' }}>
-        {value > 0 ? '+' : value < 0 ? '-' : '+'}${Math.abs(value).toLocaleString()}
+    <div className={`pnl-chip ${primary ? 'primary' : ''}`}>
+      <div className="stat-label">{label}</div>
+      <div className="pnl-chip-num" style={{ color: pos ? 'var(--bull)' : neg ? 'var(--bear)' : 'var(--text2)' }}>
+        {value > 0 ? '+' : value < 0 ? '-' : ''}${Math.abs(value).toLocaleString()}
       </div>
     </div>
   );
@@ -225,14 +213,13 @@ function SkeletonBoot() {
   return (
     <div className="app-layout">
       <nav className="topnav">
-        <div className="topnav-row row-top" style={{ gap: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--wordmark)' }}>Trading Lab</div>
-          <div style={{ flex: 1 }}/>
-          <Bar w={120} h={28}/>
-          <div className="skeleton" style={{ width: 26, height: 26, borderRadius: '50%' }}/>
+        <div className="topnav-bar">
+          <div/>
+          <div className="topnav-brand"><div className="topnav-wordmark">Trading Lab</div></div>
+          <div className="topnav-actions"><Bar w={120} h={24}/></div>
         </div>
-        <div className="topnav-row row-bottom" style={{ gap: 8 }}>
-          {Array.from({ length: 6 }).map((_, i) => <Bar key={i} w={76} h={24}/>)}
+        <div className="topnav-items" style={{ gap: 18 }}>
+          {Array.from({ length: 7 }).map((_, i) => <Bar key={i} w={64} h={10}/>)}
         </div>
       </nav>
       <main className="main">
@@ -285,8 +272,8 @@ function Dashboard({ onNav, accountFilter }) {
     <div>
       <div className="welcome-bar">
         <div>
-          <div style={{ fontSize: 18, fontWeight: 700 }}>{greet} 👋</div>
-          <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
+          <div className="welcome-title">{greet}</div>
+          <div className="welcome-sub">
             {dateLabel} · {trades.length} trade{trades.length !== 1 ? 's' : ''} logged
           </div>
         </div>
@@ -298,19 +285,14 @@ function Dashboard({ onNav, accountFilter }) {
 
       <KillzoneClock />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 20 }}>
+      <div className="pnl-strip">
         {[
           { value: todayPnl,  scale: 1.0,  label: `Today · ${todayTrades.length} trade${todayTrades.length !== 1 ? 's' : ''}` },
           { value: weekPnl,   scale: 0.6,  label: `This week · ${weekTrades.length} trade${weekTrades.length !== 1 ? 's' : ''}` },
           { value: monthPnl,  scale: 0.25, label: `This month · ${monthTrades.length} trade${monthTrades.length !== 1 ? 's' : ''}` },
-        ].map(({ value, scale, label }) => {
-          const glow = value > 0 ? 'rgba(34,197,94,0.42)' : value < 0 ? 'rgba(244,63,94,0.38)' : 'rgba(148,163,184,0.20)';
-          return (
-            <div key={label} className="card-glow-wrap" style={{ '--card-glow': glow }}>
-              <PnlChip value={value} scale={scale} label={label}/>
-            </div>
-          );
-        })}
+        ].map(({ value, scale, label }) => (
+          <PnlChip key={label} value={value} primary={scale === 1} label={label}/>
+        ))}
       </div>
 
       {stats && (
@@ -349,15 +331,8 @@ function Dashboard({ onNav, accountFilter }) {
               bar: stats.avgRulesScore / 100,
               barColor: stats.avgRulesScore >= 80 ? 'var(--bull)' : stats.avgRulesScore >= 60 ? 'var(--accent)' : 'var(--bear)' },
           ].map(s => {
-            // Each card gets its own glow tinted by its barColor
-            const glowMap = {
-              'var(--bull)':   'rgba(34,197,94,0.32)',
-              'var(--bear)':   'rgba(244,63,94,0.32)',
-              'var(--accent)': 'rgba(212,165,116,0.30)',
-            };
-            const glow = glowMap[s.barColor] || 'rgba(148,163,184,0.16)';
             return (
-              <div key={s.label} className="card-glow-wrap" style={{ '--card-glow': glow }}>
+              <div key={s.label} className="card-glow-wrap">
                 <div className="stat-card">
                   <div className="stat-label">{s.label}</div>
                   <div className="stat-num" style={{ color: s.color || 'var(--text)' }}>
@@ -365,8 +340,8 @@ function Dashboard({ onNav, accountFilter }) {
                   </div>
                   {s.sub && <div className="stat-sub">{s.sub}</div>}
                   {s.bar != null && s.bar > 0 && (
-                    <div style={{ height: 3, background: 'var(--border2)', borderRadius: 2, marginTop: 8, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${Math.min(s.bar * 100, 100)}%`, background: s.barColor, borderRadius: 2, transition: 'width 0.5s ease' }}/>
+                    <div className="hair-bar" style={{ marginTop: 10 }}>
+                      <div style={{ width: `${Math.min(s.bar * 100, 100)}%`, background: s.barColor }}/>
                     </div>
                   )}
                 </div>
@@ -378,11 +353,11 @@ function Dashboard({ onNav, accountFilter }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(280px, 380px)', gap: 16, alignItems: 'stretch' }} className="dashboard-bottom">
         {/* Equity curve — green glow behind the glass */}
-        <div className="card-glow-wrap" style={{ '--card-glow': 'rgba(34,197,94,0.20)', display: 'flex', flexDirection: 'column' }}>
+        <div className="card-glow-wrap">
           <div className="card" style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div className="card-title" style={{ margin: 0 }}>Equity Curve</div>
-              <button onClick={() => onNav('performance')} style={{ background: 'none', border: 'none', color: 'var(--text3)', fontSize: 11, cursor: 'pointer', fontFamily: 'var(--font)' }}>Full view →</button>
+              <button className="link-btn" onClick={() => onNav('performance')}>Full view →</button>
             </div>
             <div style={{ flex: 1, minHeight: 240 }}>
               {stats && stats.equity.length >= 2
@@ -394,11 +369,11 @@ function Dashboard({ onNav, accountFilter }) {
         </div>
 
         {/* Recent trades — accent gold glow */}
-        <div className="card-glow-wrap" style={{ '--card-glow': 'rgba(212,165,116,0.18)', display: 'flex', flexDirection: 'column' }}>
+        <div className="card-glow-wrap">
           <div className="card" style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div className="card-title" style={{ margin: 0 }}>Recent Trades</div>
-              <button onClick={() => onNav('journal')} style={{ background: 'none', border: 'none', color: 'var(--text3)', fontSize: 11, cursor: 'pointer', fontFamily: 'var(--font)' }}>All →</button>
+              <button className="link-btn" onClick={() => onNav('journal')}>All →</button>
             </div>
           {recent.length === 0
             ? <div style={{ color: 'var(--text3)', fontSize: 12, padding: '20px 0', textAlign: 'center' }}>No trades yet</div>
@@ -409,8 +384,8 @@ function Dashboard({ onNav, accountFilter }) {
                     borderBottom: i < recent.length - 1 ? '1px solid var(--border)' : 'none',
                   }}>
                     <div style={{
-                      width: 3, flexShrink: 0, borderRadius: 2,
-                      margin: '10px 10px 10px 0',
+                      width: 1, flexShrink: 0,
+                      margin: '12px 12px 12px 0',
                       background: t.result === 'Win' ? 'var(--bull)' : t.result === 'Loss' ? 'var(--bear)' : 'var(--be)',
                     }}/>
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 0' }}>
@@ -462,7 +437,7 @@ function SettingsModal({ settings, onSave, onClose }) {
           <div className="form-label" style={{ marginBottom: 10 }}>Accounts</div>
           {s.accounts.map((acc, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}>
-              <span style={{ flex: 1, fontSize: 13, padding: '7px 12px', background: 'var(--bg)', borderRadius: 6, border: '1px solid var(--border2)' }}>{acc}</span>
+              <span className="hair-field">{acc}</span>
               <button onClick={() => setS(p => ({ ...p, accounts: p.accounts.filter((_, j) => j !== i) }))}
                 style={{ background: 'none', border: 'none', color: 'var(--bear)', cursor: 'pointer', display: 'flex' }}>
                 <Icon name="x" size={14}/>
@@ -480,7 +455,7 @@ function SettingsModal({ settings, onSave, onClose }) {
 
         <SampleDataRow />
 
-        <div style={{ fontSize: 11, color: 'var(--text3)', lineHeight: 1.6, padding: '10px 12px', background: 'var(--bg)', borderRadius: 6, border: '1px solid var(--border)' }}>
+        <div className="hair-note">
           {supabaseConfigured
             ? 'Cross-device sync is active when signed in. Your data is private to your account.'
             : 'Supabase isn\'t configured for this build — data stays on this device only.'}
@@ -507,8 +482,8 @@ function SampleDataRow() {
   if (!count) return null;
   return (
     <div style={{
-      padding: '12px 14px', background: 'var(--surface2)', border: '1px solid var(--border2)',
-      borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+      padding: '12px 14px', border: 'var(--hair) solid var(--border2)',
+      borderRadius: 'var(--radius)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
     }}>
       <div style={{ flex: 1, minWidth: 200 }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>Sample data detected</div>
@@ -537,15 +512,10 @@ function SyncBadge({ status, hasUser }) {
 }
 function Badge2({ color, label, pulse }) {
   const map = { bull: 'var(--bull)', bear: 'var(--bear)', accent: 'var(--accent)', text3: 'var(--text3)' };
-  const dimMap = { bull: 'var(--bullDim)', bear: 'var(--bearDim)', accent: 'var(--accentDim)', text3: 'var(--surface2)' };
-  const borderMap = { bull: 'rgba(34,197,94,0.2)', bear: 'rgba(239,68,68,0.2)', accent: 'var(--accentBorder)', text3: 'var(--border)' };
   return (
-    <div className="sync-badge" style={{
-      display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 20,
-      background: dimMap[color], border: `1px solid ${borderMap[color]}`,
-    }} title={label}>
-      <div className={pulse ? 'sync-dot' : ''} style={{ width: 6, height: 6, borderRadius: '50%', background: map[color], color: map[color] }}/>
-      <span className="sync-badge-text" style={{ fontSize: 10, fontWeight: 600, color: map[color], letterSpacing: '0.04em' }}>{label}</span>
+    <div className="sync-badge" title={label}>
+      <div className={pulse ? 'sync-dot' : ''} style={{ width: 5, height: 5, borderRadius: '50%', background: map[color], color: map[color] }}/>
+      <span className="sync-badge-text">{label}</span>
     </div>
   );
 }
@@ -558,21 +528,6 @@ export default function App() {
   const prevPageRef               = useRef(page);
   // Direction of last navigation: +1 = right, -1 = left, 0 = first/no slide
   const [navDirection, setNavDirection] = useState(0);
-
-  // Cursor spotlight — track mouse position globally so the dashboard can
-  // render a soft radial light that follows the cursor.
-  useEffect(() => {
-    let raf;
-    const onMove = (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
-        document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
-      });
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('mousemove', onMove); };
-  }, []);
 
   // Wrapper that triggers slide direction based on NAV order
   const handlePageChange = (next) => {

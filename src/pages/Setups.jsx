@@ -41,17 +41,17 @@ function getBlockStyle(type) {
     case 'h2':     return { ...base, fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.25, padding: '1px 0', marginTop: 18 };
     case 'h3':     return { ...base, fontSize: 16, fontWeight: 600, lineHeight: 1.3, padding: '1px 0', marginTop: 12 };
     case 'bq':     return { ...base, fontSize: 13, fontStyle: 'italic', color: 'var(--text2)', padding: '10px 14px',
-      background: 'var(--surface2)', borderLeft: '3px solid var(--accent)', borderRadius: '0 6px 6px 0' };
-    case 'hl':     return { ...base, fontSize: 13, background: 'var(--accentDim)', border: '1px solid var(--accentBorder)',
-      padding: '6px 10px', borderRadius: 6 };
+      background: 'transparent', borderLeft: '1px solid var(--accent)', borderRadius: 0 };
+    case 'hl':     return { ...base, fontSize: 13, background: 'transparent', border: 'var(--hair) solid var(--accentBorder)',
+      padding: '6px 10px', borderRadius: 'var(--radius-sm)' };
     case 'accent': return { ...base, fontSize: 14, color: 'var(--accent)', fontWeight: 600 };
-    case 'success':return { ...base, fontSize: 13, background: 'var(--bullDim)', border: '1px solid rgba(34,197,94,0.25)',
-      padding: '6px 10px', borderRadius: 6, color: 'var(--bull)', fontWeight: 600 };
-    case 'danger': return { ...base, fontSize: 13, background: 'var(--bearDim)', border: '1px solid rgba(239,68,68,0.25)',
-      padding: '6px 10px', borderRadius: 6, color: 'var(--bear)', fontWeight: 600 };
+    case 'success':return { ...base, fontSize: 13, background: 'transparent', border: 'var(--hair) solid rgba(34,197,94,0.35)',
+      padding: '6px 10px', borderRadius: 'var(--radius-sm)', color: 'var(--bull)', fontWeight: 500 };
+    case 'danger': return { ...base, fontSize: 13, background: 'transparent', border: 'var(--hair) solid rgba(239,68,68,0.35)',
+      padding: '6px 10px', borderRadius: 'var(--radius-sm)', color: 'var(--bear)', fontWeight: 500 };
     case 'code':   return { ...base, fontFamily: 'var(--mono)', fontSize: 12,
-      background: 'var(--surface2)', border: '1px solid var(--border2)',
-      padding: '10px 14px', borderRadius: 6, color: 'var(--accent)', whiteSpace: 'pre-wrap' };
+      background: 'var(--surface2)', border: 'var(--hair) solid var(--border2)',
+      padding: '10px 14px', borderRadius: 'var(--radius-sm)', color: 'var(--accent)', whiteSpace: 'pre-wrap' };
     default:       return { ...base, fontSize: 14 };
   }
 }
@@ -231,7 +231,7 @@ const Block = React.forwardRef(function Block({
           {block.imageUrl ? (
             <div className="block-image">
               <img src={block.imageUrl} alt="" onClick={() => onImageClick?.(block.imageUrl)}
-                style={{ maxWidth: '100%', borderRadius: 8, border: '1px solid var(--border)', display: 'block', cursor: 'zoom-in' }}/>
+                style={{ maxWidth: '100%', borderRadius: 'var(--radius-sm)', border: 'var(--hair) solid var(--border2)', display: 'block', cursor: 'zoom-in' }}/>
               <button type="button" className="block-image-remove" title="Remove image" onClick={() => onRemoveBlock?.(block.id)}>
                 <Icon name="trash" size={12}/>
               </button>
@@ -285,8 +285,8 @@ const Block = React.forwardRef(function Block({
   if (block.type === 'cols2') {
     let parsed = { col1: '', col2: '' };
     try { parsed = JSON.parse(block.text || '{}'); } catch {}
-    const colBase = { ...getBlockStyle('p'), background: 'var(--surface2)', border: '1px solid var(--border)',
-      borderRadius: 8, padding: '10px 14px', minHeight: 80, flex: 1 };
+    const colBase = { ...getBlockStyle('p'), background: 'transparent', border: 'var(--hair) solid var(--border2)',
+      borderRadius: 'var(--radius-sm)', padding: '10px 14px', minHeight: 80, flex: 1 };
     const handleColInput = (e, key) => {
       const html = e.currentTarget.innerHTML;
       const merged = JSON.stringify({

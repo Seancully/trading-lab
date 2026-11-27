@@ -25,7 +25,7 @@ export default class ErrorBoundary extends React.Component {
         <div style={{
           maxWidth: 480, padding: '28px 32px',
           background: 'var(--surface)', border: '1px solid var(--border2)',
-          borderRadius: 14, boxShadow: '0 32px 80px rgba(0,0,0,0.4)',
+          borderRadius: 'var(--radius)',
         }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--bear)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
             Something broke
